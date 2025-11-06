@@ -1,0 +1,49 @@
+ import pandas as pd
+ import matplotlib.pyplot as plt
+ import seaborn as sns
+ from sklearn.cluster import KMeans
+ from sklearn.preprocessing import StandardScaler
+
+ df = pd.read_csv("Housing.csv")
+ print(df.head())
+ print(df.info())
+ print(df.isnull().sum())
+ print(df.describe())
+
+plt.figure(figsize=(8,6))
+plt.scatter(df['area'], df['price'])
+plt.title("Scatter Plot")
+plt.xlabel("Area")
+plt.ylabel("Price")
+plt.show()
+
+plt.figure(figsize=(6,4))
+plt.hist(df['price'], bins=30)
+plt.title("Histogram of Price")
+plt.xlabel("Price")
+plt.ylabel("Frequency")
+plt.show()
+
+plt.figure(figsize=(6,4))
+sns.boxplot(x=df['price'], color='orange')
+plt.title("Box Plot of Price")
+plt.xlabel("Price")
+plt.show()
+
+features = df[['area', 'bedrooms', 'bathrooms', 'stories', 'parking', 'price']]
+
+scaler = StandardScaler()
+scaled_features = scaler.fit_transform(features)
+
+kmeans = KMeans(n_clusters=3, random_state=0, n_init=10) # Added n_init to suppress warning
+df['Cluster'] = kmeans.fit_predict(scaled_features)
+
+print("\n----- Cluster Summary -----")
+print(df.groupby('Cluster')[['area', 'bedrooms', 'bathrooms', 'stories', 'parking', 'price']].mean())
+
+plt.figure(figsize=(6,4))
+sns.scatterplot(x='area', y='price', hue='Cluster',data=df, palette='Set1', alpha=0.6)
+plt.title("K-Means Clustering (K=3) - Area vs Price")
+plt.xlabel("Area")
+plt.ylabel("Price")
+plt.show()
